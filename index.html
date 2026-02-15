@@ -74,10 +74,14 @@
     
     <div class="bloque-clinico no-print">
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
-            <div class="field"><label>Paciente:</label><input type="text" id="nombre"></div>
-            <div class="field"><label>Fecha:</label><input type="date" id="fecha"></div>
+            <div class="field"><label>Paciente:</label><input type="text" id="nombre" oninput="saveAll()"></div>
+            <div class="field"><label>Fecha:</label><input type="date" id="fecha" oninput="saveAll()"></div>
         </div>
-        <div class="field"><label>Observaciones:</label><input type="text" id="observaciones_generales"></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+            <div class="field"><label>Diagnóstico:</label><input type="text" id="diagnostico" oninput="saveAll()"></div>
+            <div class="field"><label>Médico Evaluador:</label><input type="text" id="medico_evaluador" oninput="saveAll()"></div>
+        </div>
+        <div class="field"><label>Observaciones:</label><input type="text" id="observaciones_generales" oninput="saveAll()"></div>
     </div>
 
     <div class="tabs no-print">
@@ -90,7 +94,7 @@
     <div id="fuente-instrucciones-container" class="bloque-clinico no-print">
         <div class="field" style="margin-bottom:10px;">
             <label>Fuente de información:</label>
-            <select id="fuente_info"><option>Paciente</option><option>Cuidador</option><option>Ambos</option></select>
+            <select id="fuente_info" onchange="saveAll()"><option>Paciente</option><option>Cuidador</option><option>Ambos</option></select>
         </div>
         <div class="instrucciones-globales">Instrucciones: describa cómo se ha sentido la mayor parte del tiempo durante los últimos 7 días.</div>
     </div>
@@ -101,9 +105,9 @@
     <div id="p3-box" class="seccion-contenido">
         <div class="bloque-clinico no-print">
             <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
-                <div class="field"><label>¿Toma Levodopa?</label><select id="toma_levodopa"><option>Sí</option><option>No</option></select></div>
-                <div class="field"><label>Estado Clínico:</label><select id="estado_clinico"><option>ON</option><option>OFF</option></select></div>
-                <div class="field"><label>Última toma (horas):</label><input type="number" id="ultima_toma" placeholder="hs"></div>
+                <div class="field"><label>¿Toma Levodopa?</label><select id="toma_levodopa" onchange="saveAll()"><option>Sí</option><option>No</option></select></div>
+                <div class="field"><label>Estado Clínico:</label><select id="estado_clinico" onchange="saveAll()"><option>ON</option><option>OFF</option></select></div>
+                <div class="field"><label>Última toma (horas):</label><input type="number" id="ultima_toma" placeholder="hs" oninput="saveAll()"></div>
             </div>
         </div>
         <div id="render-p3"></div>
@@ -112,11 +116,11 @@
             <div class="cuerpo-preg">
                 <div class="sub-item">
                     <label>¿Hubo discinesias durante la exploración?</label>
-                    <select id="obs-discinesias"><option value="No">No</option><option value="Sí">Sí</option></select>
+                    <select id="obs-discinesias" onchange="saveAll()"><option value="No">No</option><option value="Sí">Sí</option></select>
                 </div>
                 <div class="sub-item">
                     <label>¿Interfirieron los movimientos con la puntuación?</label>
-                    <select id="obs-interferencia"><option value="No">No</option><option value="Sí">Sí</option></select>
+                    <select id="obs-interferencia" onchange="saveAll()"><option value="No">No</option><option value="Sí">Sí</option></select>
                 </div>
             </div>
         </div>
@@ -150,7 +154,10 @@
                 PUNTAJE GLOBAL: <span id="t-global" style="display:inline;">0 pts</span>
             </div>
         </div>
-        <button onclick="generarReporte()" style="width:100%; margin-top:15px; padding:12px; cursor:pointer; font-weight:bold; background: var(--azul-medio); color: white; border:none; border-radius:6px;">IMPRIMIR INFORME EJECUTIVO</button>
+        <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <button onclick="generarReporte()" style="flex: 2; padding:12px; cursor:pointer; font-weight:bold; background: var(--azul-medio); color: white; border:none; border-radius:6px;">IMPRIMIR INFORME EJECUTIVO</button>
+            <button onclick="limpiarFormulario()" style="flex: 1; padding:12px; cursor:pointer; font-weight:bold; background: #e74c3c; color: white; border:none; border-radius:6px;">LIMPIAR</button>
+        </div>
     </div>
 </div>
 
@@ -177,7 +184,7 @@ const p2Data = [
     { t: "2.1 Hablar", g: "¿Ha tenido problemas para hablar durante la última semana?", s:["Puntaje"], op: ["0: Normal. Sin problemas de habla.", "1: Mínimo. El volumen es algo suave; se entiende perfectamente.", "2: Leve. El paciente debe repetir palabras ocasionalmente para ser entendido.", "3: Moderado. Es muy difícil entender frases completas.", "4: Grave. El habla es casi ininteligible."] },
     { t: "2.2 Saliva y babeo", g: "¿Ha tenido problemas con el exceso de saliva o babeo durante la última semana?", s:["Puntaje"], op: ["0: Normal. Sin exceso de saliva.", "1: Mínimo. El paciente nota mucha saliva pero no llega a babear.", "2: Leve. Babeo leve durante el sueño.", "3: Moderado. Babeo escaso pero constante estando despierto.", "4: Grave. Babeo abundante que requiere uso de pañuelo constante."] },
     { t: "2.3 Masticación y deglución", g: "¿Ha tenido problemas para tragar comida o bebida o se ha atragantado?", s:["Puntaje"], op: ["0: Normal. Sin problemas.", "1: Mínimo. Come más lento que antes pero sin atragantarse.", "2: Leve. Requiere evitar ciertos alimentos o comer con mucho cuidado.", "3: Moderado. El paciente se ha atragantado al menos una vez esta semana.", "4: Grave. Requiere sonda de alimentación o dieta estrictamente líquida."] },
-    { t: "2.4 Actividades para comer", g: "¿Ha tenido dificultades para cortar la comida o manejar los cubiertos?", s:["Puntaje"], op: ["0: Normal. Sin problemas.", "1: Mínimo. Algo más lento pero totalmente independiente.", "2: Leve. Requiere ayuda para cortar carne o abrir envases.", "3: Moderado. Requiere ayuda para muchas tareas de la comida.", "4: Grave. Necesita que otra persona le dé de comer."] },
+    { t: "2.4 Actividades para comer", g: "¿Ha tenido dificultades para cortar la comida o manejar los cubiertos?", s:["Puntaje"], op: ["0: Normal. Sin problemas.", "1: Mínimo. Algo más lento pero totalmente independiente.", "2: Leve. Requiere ayuda para cortar carne o abrir envases.", "3: Moderado. Requiere ayuda para manyas tareas de la comida.", "4: Grave. Necesita que otra persona le dé de comer."] },
     { t: "2.5 Vestirse", g: "¿Ha tenido dificultades para vestirse, abrocharse botones o atarse los cordones?", s:["Puntaje"], op: ["0: Normal. Sin problemas.", "1: Mínimo. Tarda más tiempo del habitual pero lo hace solo.", "2: Leve. Requiere ayuda para botones, cremalleras o cordones.", "3: Moderado. Requiere ayuda para la mayoría de las prendas.", "4: Grave. El paciente necesita que otra persona lo vista por completo."] },
     { t: "2.6 Higiene", g: "¿Ha tenido dificultades para lavarse, bañarse o peinarse solo?", s:["Puntaje"], op: ["0: Normal. Sin problemas.", "1: Mínimo. Realiza todo solo pero con lentitud.", "2: Leve. Requiere ayuda para lavar la espalda o los pies.", "3: Moderado. Requiere ayuda para tareas importantes de aseo.", "4: Grave. Dependencia completa para el aseo e higiene personal."] },
     { t: "2.7 Escritura", g: "¿Ha notado su letra más pequeña, lenta o difícil de leer?", s:["Puntaje"], op: ["0: Normal. Sin problemas.", "1: Mínimo. La letra es algo más pequeña pero legible.", "2: Leve. Algunas palabras o frases son ilegibles.", "3: Moderado. La mayoría de lo escrito es ilegible.", "4: Grave. El paciente es incapaz de escribir."] },
@@ -271,6 +278,7 @@ function calcP(id) {
         sel.value = p > 75 ? 4 : p > 50 ? 3 : p > 25 ? 2 : p > 0 ? 1 : 0;
         updateScore(sel, id);
     }
+    saveAll();
 }
 
 function updateScore(el, cardId) {
@@ -279,6 +287,7 @@ function updateScore(el, cardId) {
     let total = 0, allNE = true;
     selects.forEach(s => { if(s.value !== "NE") { total += parseInt(s.value); allNE = false; }});
     document.getElementById(`sub-${cardId}`).innerText = allNE ? "NE" : total + " pts";
+    saveAll();
 }
 
 function totalizar() {
@@ -307,7 +316,11 @@ function generarReporte() {
     const secciones = [{id: 'p1', n: 'PARTE I'}, {id: 'p2', n: 'PARTE II'}, {id: 'p3', n: 'PARTE III'}, {id: 'p4', n: 'PARTE IV'}];
     document.getElementById('cabecera-pdf-unica').innerHTML = `
         <div style="font-size: 1.2em; margin-bottom: 5px;"><strong>Paciente:</strong> ${document.getElementById('nombre').value || '---'}</div>
-        <div><strong>Fecha:</strong> ${document.getElementById('fecha').value}</div>
+        <div style="font-size: 1em; margin-bottom: 5px;"><strong>Fecha:</strong> ${document.getElementById('fecha').value}</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 5px;">
+            <div><strong>Diagnóstico:</strong> ${document.getElementById('diagnostico').value || '---'}</div>
+            <div><strong>Médico:</strong> ${document.getElementById('medico_evaluador').value || '---'}</div>
+        </div>
         <div style="margin-top:5px;"><strong>Observaciones:</strong> ${document.getElementById('observaciones_generales').value || 'Ninguna'}</div>
     `;
     let p3Evaluada = false;
@@ -337,10 +350,50 @@ function generarReporte() {
     window.print();
 }
 
+// PERSISTENCIA DE DATOS
+function saveAll() {
+    const data = {};
+    document.querySelectorAll('input, select').forEach(el => {
+        if (el.id) data[el.id] = el.value;
+    });
+    localStorage.setItem('updrs_autosave', JSON.stringify(data));
+}
+
+function loadAll() {
+    const saved = localStorage.getItem('updrs_autosave');
+    if (saved) {
+        const data = JSON.parse(saved);
+        Object.keys(data).forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.value = data[id];
+                if (el.classList.contains('score-input')) {
+                    const cardId = id.split('-').slice(0, -1).join('-').replace('sel-', '');
+                    const selects = document.querySelectorAll(`select[id^="sel-${cardId}"]`);
+                    let total = 0, allNE = true;
+                    selects.forEach(s => { if(s.value !== "NE") { total += parseInt(s.value); allNE = false; }});
+                    const subLabel = document.getElementById(`sub-${cardId}`);
+                    if (subLabel) subLabel.innerText = allNE ? "NE" : total + " pts";
+                }
+            }
+        });
+        totalizar();
+    }
+}
+
+function limpiarFormulario() {
+    if(confirm('¿Está seguro de que desea limpiar todo el formulario? Esta acción no se puede deshacer.')) {
+        localStorage.removeItem('updrs_autosave');
+        location.reload();
+    }
+}
+
 render('render-p1', p1Data, 'p1');
 render('render-p2', p2Data, 'p2');
 render('render-p3', p3Data, 'p3');
 render('render-p4', p4Data, 'p4');
+
+window.onload = loadAll;
 </script>
 </body>
 </html>
